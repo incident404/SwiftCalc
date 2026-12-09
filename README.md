@@ -1,140 +1,143 @@
-# SwiftCalc для macOS
+# SwiftCalc for macOS
 
-Нативный минималистичный многострочный калькулятор для macOS, полностью ориентированный на работу с физической клавиатурой.
+**English** | [Русский](README.ru.md)
 
-![Платформа](https://img.shields.io/badge/platform-macOS%2014%2B%20Sonoma-blue)
-![Архитектура](https://img.shields.io/badge/arch-Apple%20Silicon%20(arm64)-orange)
+A native, compact, keyboard-first multi-line calculator for macOS.
+
+![Platform](https://img.shields.io/badge/platform-macOS%2014%2B%20Sonoma-blue)
+![Architecture](https://img.shields.io/badge/arch-Apple%20Silicon%20(arm64)-orange)
 ![Swift](https://img.shields.io/badge/Swift-6.1%20%2F%20SwiftUI%20%2B%20AppKit-red)
 ![Offline](https://img.shields.io/badge/network-100%25%20offline-green)
 
 ---
 
-## 1. Возможности и концепция
+## 1. Features & Concept
 
-- **От 1 до 10 вычислительных строк**: при первом запуске открывается 1 строка, результат пустой строки равен `0`.
-- **Автоматический расчёт высоты окна**: высота окна жестко привязана к количеству строк (`TitleBarHeight + RowHeight × RowCount`). Ручное изменение высоты заблокировано macOS, пользователь может менять только ширину окна. Никакого вертикального скролла!
-- **Адаптация под экраны MacBook Air 13" и 15"**: высота строки автоматически рассчитывается с учетом `NSScreen.visibleFrame` (меню-бар, Dock, заголовок окна) так, чтобы 10 строк гарантированно помещались при любом масштабе интерфейса.
-- **Глобальные переменные**: переменные (`x=28.5`, `price=250`) доступны во всех строках независимо от порядка их объявления.
-- **Реактивный пересчет зависимостей**: изменение переменной мгновенно обновляет все зависимые строки по топологическому графу. Поддерживаются многоуровневые цепочки (`a=10`, `b=a*2`, `c=b+5`).
-- **Безопасный математический парсер**: рекурсивный спуск без выполнения произвольного кода.
-- **Десятичная точность (`Decimal`)**: исключены ошибки округления бинарных float (`0.1 + 0.2` строго равно `0.3`).
-- **Управление исключительно с клавиатуры**: удобная навигация, вставка и удаление строк.
-- **Меню View**:
-  - Настройка точности: от 0 до 15 знаков после запятой (по умолчанию 6).
-  - Группировка разрядов пробелами (`1 234 567.89`).
-  - При копировании (`Cmd+C`, `Cmd+Shift+C`) пробелы-разделители автоматически удаляются для вставки чистого числа.
-- **Сохранение состояния**: автоматически восстанавливаются все выражения, количество строк, активная строка, размеры и координаты окна, настройки меню View.
+- **1 to 10 calculation rows**: opens with 1 row on first launch; an empty row evaluates to `0`.
+- **Automatic window height**: window height is strictly tied to the number of rows (`TitleBarHeight + RowHeight × RowCount`). Manual vertical resizing is disabled; only window width can be resized. No vertical scrolling.
+- **MacBook Air 13" & 15" screen adaptation**: row height is automatically calculated from `NSScreen.visibleFrame` (menu bar, Dock, title bar) so all 10 rows always fit on screen at any display scaling.
+- **Global variables**: variables (`x=28.5`, `price=250`) are available in any row regardless of declaration order.
+- **Reactive dependency recalculation**: editing a variable immediately recalculates all dependent rows in topological order, supporting multi-level chains (`a=10`, `b=a*2`, `c=b+5`).
+- **Safe math parser**: recursive-descent parser with no arbitrary code execution.
+- **Decimal precision (`Decimal`)**: avoids binary floating-point rounding artifacts (`0.1 + 0.2` equals `0.3` exactly).
+- **Keyboard-first workflow**: fast navigation, insertion, and deletion of rows without on-screen keypad buttons.
+- **View menu**:
+  - Configurable decimal places: `0` to `15` (default `6`).
+  - Optional thousands grouping with spaces (`1 234 567.89`).
+  - Copying results (`Cmd+C`, `Cmd+Shift+C`) automatically strips visual grouping spaces.
+- **State persistence**: automatically restores all expressions, row count, active row, window position/width, and View settings.
 
 ---
 
-## 2. Горячие клавиши
+## 2. Keyboard Shortcuts
 
-| Сочетание | Действие |
+| Shortcut | Action |
 |---|---|
-| `Enter` | Вставить новую строку непосредственно под текущей (до 10 строк) с переносом фокуса |
-| `↑` | Перейти на строку выше. Если текущая строка пустая и не первая — удалить её и уменьшить высоту окна |
-| `↓` | Перейти на строку ниже. Если на последней строке — добавить новую (до 10 строк) |
-| `Tab` | Перейти на следующую строку (или создать новую на последней) |
-| `Shift+Tab` | Перейти на предыдущую строку |
-| `←` / `→` | Перемещение курсора внутри выражения |
-| `Cmd+A` | Выделить выражение в строке |
-| `Cmd+C` | Если есть выделение — копировать выделенное; если нет — копировать результат строки |
-| `Cmd+Shift+C` | Всегда копировать результат текущей строки (чистый, без пробелов-разделителей) |
-| `Cmd+Z` / `Cmd+Shift+Z` | Отмена / повтор ввода |
+| `Enter` | Insert a new row directly below the current row (up to 10 rows) and move focus to it |
+| `↑` | Move to the previous row. If the current row is empty and not the first — delete it and shrink the window |
+| `↓` | Move to the next row. On the last row — append a new row (up to 10 rows) |
+| `Tab` | Move to the next row (or add a new one on the last row) |
+| `Shift+Tab` | Move to the previous row |
+| `←` / `→` | Move cursor within the expression |
+| `Cmd+A` | Select the expression text |
+| `Cmd+C` | Copy selected text if any; otherwise copy the current row's result |
+| `Cmd+Shift+C` | Always copy the current row's result (clean number without grouping spaces) |
+| `Cmd+Z` / `Cmd+Shift+Z` | Undo / Redo editing |
 
 ---
 
-## 3. Математические операции
+## 3. Supported Operations
 
-| Операция | Пример | Результат |
+| Operation | Example | Result |
 |---|---|---|
-| Сложение | `123+123` | `246` |
-| Вычитание | `100-25` | `75` |
-| Умножение | `12*5` | `60` |
-| Деление | `100/4` | `25` |
-| Скобки | `(10+5)*2` | `30` |
-| Отрицательные значения | `-25+10` | `-15` |
-| Степень | `2^8` | `256` |
-| Проценты | `100+20%` / `200*10%` | `120` / `20` |
-| Дробные значения | `12.5*2` или `12,5*2` | `25` |
-| Десятичная точность | `0.1+0.2` | `0.3` |
+| Addition | `123+123` | `246` |
+| Subtraction | `100-25` | `75` |
+| Multiplication | `12*5` | `60` |
+| Division | `100/4` | `25` |
+| Parentheses | `(10+5)*2` | `30` |
+| Negative values | `-25+10` | `-15` |
+| Power | `2^8` | `256` |
+| Percentages | `100+20%` / `200*10%` | `120` / `20` |
+| Decimals | `12.5*2` or `12,5*2` | `25` |
+| Decimal accuracy | `0.1+0.2` | `0.3` |
 
-Обработка ошибок непосредственно в строке: деление на ноль, неизвестная переменная, циклическая зависимость, повторное объявление имени, синтаксическая ошибка.
+Inline error handling without modal popups: division by zero, unknown variable, circular dependency, duplicate variable declaration, syntax error, and non-Latin input.
 
 ---
 
-## 4. Структура проекта
+## 4. Project Structure
 
 ```
 SwiftCalc/
 ├── SwiftCalc/
-│   ├── main.swift                      # Точка входа в приложение
-│   ├── Info.plist                      # Конфигурация бандла macOS
-│   ├── Engine/                         # Математический движок (не зависит от UI)
-│   │   ├── CalcError.swift             # Ошибки вычислений
-│   │   ├── Token.swift                 # Лексер и токены
-│   │   ├── ASTNode.swift               # Узлы синтаксического дерева
-│   │   ├── Parser.swift                # Парсер рекурсивного спуска
-│   │   ├── Evaluator.swift             # Вычислитель на Decimal-арифметике
-│   │   ├── VariableManager.swift       # Граф зависимостей и глобальные переменные
-│   │   └── ResultFormatter.swift       # Форматирование и очистка чисел
-│   ├── UI/                             # Пользовательский интерфейс
-│   │   ├── AppDelegate.swift           # Меню macOS (App, Edit, View, Window)
-│   │   ├── CalculatorWindowController.swift # Контроллер окна AppKit (блокировка высоты)
-│   │   ├── WindowLayoutManager.swift   # Расчет высоты строк под экран
-│   │   ├── ContentView.swift           # Корневой SwiftUI View
-│   │   ├── CalculatorRowView.swift     # View одной строки (выражение + результат)
-│   │   ├── ExpressionTextField.swift   # Кастомный NSTextField с обработкой клавиш
-│   │   ├── CalculatorViewModel.swift   # ViewModel и управление состоянием
-│   │   └── CalcTheme.swift             # Темная сине-серая тема оформления
+│   ├── main.swift                         # App entry point
+│   ├── Info.plist                         # macOS bundle configuration
+│   ├── AppIcon.icns                       # Native macOS app icon
+│   ├── Engine/                            # UI-independent math engine
+│   │   ├── CalcError.swift                # Calculation errors
+│   │   ├── Token.swift                    # Lexer and tokens
+│   │   ├── ASTNode.swift                  # Abstract syntax tree nodes
+│   │   ├── Parser.swift                   # Recursive-descent parser
+│   │   ├── Evaluator.swift                # Decimal arithmetic evaluator
+│   │   ├── VariableManager.swift          # Dependency graph & global variables
+│   │   └── ResultFormatter.swift          # Number formatting & clipboard output
+│   ├── UI/                                # User interface
+│   │   ├── AppDelegate.swift              # macOS menus (App, Edit, View, Window)
+│   │   ├── CalculatorWindowController.swift # AppKit window controller (height lock)
+│   │   ├── WindowLayoutManager.swift      # Adaptive row height calculation
+│   │   ├── ContentView.swift              # Root SwiftUI view
+│   │   ├── CalculatorRowView.swift        # Single row view (expression + result)
+│   │   ├── ExpressionTextField.swift      # Custom NSTextField with key handling
+│   │   ├── CalculatorViewModel.swift      # ViewModel & state management
+│   │   └── CalcTheme.swift                # Dark blue-gray theme
 │   └── Persistence/
-│       └── PersistenceManager.swift    # Локальное хранение состояния
-├── SwiftCalcTests/                     # Автоматические тесты
-│   └── EngineTests.swift               # 44 теста (арифметика, проценты, переменные, форматирование)
-│   └── TestSupport.swift               # Кросс-платформенный тест-раннер (Xcode / CLI)
-├── SwiftCalc.xcodeproj/                # Проект Xcode
-├── build.sh                            # Скрипт сборки arm64 .app
-├── run_tests.sh                        # Скрипт запуска всех тестов
-└── create_dmg.sh                       # Скрипт создания установочного DMG
+│       └── PersistenceManager.swift       # Local state persistence
+├── SwiftCalcTests/                        # Automated tests
+│   ├── EngineTests.swift                  # 44 tests (math, %, variables, formatting)
+│   └── TestSupport.swift                  # Cross-platform test runner (Xcode / CLI)
+├── SwiftCalc.xcodeproj/                   # Xcode project
+├── build.sh                               # Build arm64 .app script
+├── run_tests.sh                           # Run all tests script
+└── create_dmg.sh                          # Create DMG installer script
 ```
 
 ---
 
-## 5. Сборка и запуск
+## 5. Build & Run
 
-### Требования
-- Mac на процессоре серии **Apple Silicon (M1/M2/M3/M4)**.
-- macOS 14.0 (Sonoma) или новее.
-- Установленные Swift / Command Line Tools или Xcode.
+### Requirements
+- **Apple Silicon** Mac (**M1/M2/M3/M4**).
+- macOS 14.0 (Sonoma) or newer.
+- Swift / Xcode Command Line Tools or Xcode.
 
-### Запуск тестов
-Для прогона 44 автоматических тестов:
+### Run Tests
+Run all 44 automated tests:
 ```bash
 ./run_tests.sh
 ```
 
-### Сборка приложения (`.app`)
-Собрать нативное приложение для Apple Silicon без необходимости открывать тяжеловесный Xcode:
+### Build App (`.app`)
+Build the native Apple Silicon app bundle without needing Xcode IDE:
 ```bash
 ./build.sh
 ```
-Готовый бандл создаётся в `build/SwiftCalc.app`.
+The compiled bundle is created at `build/SwiftCalc.app`.
 
-Для запуска приложения:
+Launch the app:
 ```bash
 open build/SwiftCalc.app
 ```
 
-### Создание установочного `.dmg`
-Создать установочный образ диска с ярлыком `/Applications`:
+### Create Installer `.dmg`
+Create a disk image with an `/Applications` symlink:
 ```bash
 ./create_dmg.sh
 ```
-Файл установщика будет сохранен в `build/SwiftCalc-1.1-arm64.dmg`.
+The installer image is saved to `build/SwiftCalc-1.1-arm64.dmg`.
 
-### Открытие в Xcode
-Для разработки в Xcode дважды щелкните по `SwiftCalc.xcodeproj` или выполните:
+### Open in Xcode
+Double-click `SwiftCalc.xcodeproj` or run:
 ```bash
 open SwiftCalc.xcodeproj
 ```
-Схема `SwiftCalc` собирает и запускает приложение, схема `SwiftCalcTests` запускает тесты (`Cmd+U`).
+The `SwiftCalc` scheme builds and runs the app; `SwiftCalcTests` runs the unit tests (`Cmd+U`).
