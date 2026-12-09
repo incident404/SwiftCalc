@@ -11,6 +11,16 @@
 
 ---
 
+## Скриншоты
+
+<p align="center">
+  <img src="docs/screenshots/screenshot-variables.png" alt="SwiftCalc: многострочные вычисления, переменные и проценты" width="380" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/screenshot-compact.png" alt="SwiftCalc: компактное окно, точность Decimal и обработка ошибок" width="360" />
+</p>
+
+---
+
 ## 1. Возможности и концепция
 
 - **От 1 до 10 вычислительных строк**: при первом запуске открывается 1 строка, результат пустой строки равен `0`.

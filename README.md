@@ -11,6 +11,16 @@ A native, compact, keyboard-first multi-line calculator for macOS.
 
 ---
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/screenshot-variables.png" alt="SwiftCalc multi-line variables and percentages" width="380" />
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/screenshot-compact.png" alt="SwiftCalc compact mode and inline error handling" width="360" />
+</p>
+
+---
+
 ## 1. Features & Concept
 
 - **1 to 10 calculation rows**: opens with 1 row on first launch; an empty row evaluates to `0`.
