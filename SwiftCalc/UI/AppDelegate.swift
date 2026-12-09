@@ -22,6 +22,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         windowController?.window?.makeKeyAndOrderFront(nil)
 
         setupMenus()
+
+        // Silently check for updates on launch
+        Task { @MainActor in
+            UpdateManager.shared.checkForUpdates(silent: true)
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -40,7 +45,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // App menu
         let appMenuItem = NSMenuItem()
         let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About SwiftCalc", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let aboutItem = appMenu.addItem(withTitle: "About SwiftCalc", action: #selector(showAboutWindow(_:)), keyEquivalent: "")
+        aboutItem.target = self
+        let checkUpdatesItem = appMenu.addItem(withTitle: "Check for Updates...", action: #selector(checkForUpdates(_:)), keyEquivalent: "")
+        checkUpdatesItem.target = self
         appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: "Hide SwiftCalc", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthersItem = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -123,6 +131,18 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Menu Actions
+
+    @objc func showAboutWindow(_ sender: Any?) {
+        Task { @MainActor in
+            AboutWindowController.shared.showAbout()
+        }
+    }
+
+    @objc func checkForUpdates(_ sender: Any?) {
+        Task { @MainActor in
+            UpdateManager.shared.checkForUpdates(silent: false)
+        }
+    }
 
     @objc func copyAction(_ sender: Any?) {
         if let window = NSApp.keyWindow,

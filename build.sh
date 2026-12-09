@@ -30,6 +30,7 @@ SOURCES=(
     "$PROJECT_DIR/SwiftCalc/Engine/VariableManager.swift"
     "$PROJECT_DIR/SwiftCalc/Engine/ResultFormatter.swift"
     "$PROJECT_DIR/SwiftCalc/Persistence/PersistenceManager.swift"
+    "$PROJECT_DIR/SwiftCalc/Updates/UpdateManager.swift"
     "$PROJECT_DIR/SwiftCalc/UI/CalculatorViewModel.swift"
     "$PROJECT_DIR/SwiftCalc/UI/CalcTheme.swift"
     "$PROJECT_DIR/SwiftCalc/UI/WindowLayoutManager.swift"
@@ -37,6 +38,7 @@ SOURCES=(
     "$PROJECT_DIR/SwiftCalc/UI/CalculatorRowView.swift"
     "$PROJECT_DIR/SwiftCalc/UI/ContentView.swift"
     "$PROJECT_DIR/SwiftCalc/UI/CalculatorWindowController.swift"
+    "$PROJECT_DIR/SwiftCalc/UI/AboutWindowController.swift"
     "$PROJECT_DIR/SwiftCalc/UI/AppDelegate.swift"
 )
 

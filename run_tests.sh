@@ -18,6 +18,7 @@ SOURCES=(
     "$PROJECT_DIR/SwiftCalc/Engine/VariableManager.swift"
     "$PROJECT_DIR/SwiftCalc/Engine/ResultFormatter.swift"
     "$PROJECT_DIR/SwiftCalc/Persistence/PersistenceManager.swift"
+    "$PROJECT_DIR/SwiftCalc/Updates/UpdateManager.swift"
     "$PROJECT_DIR/SwiftCalc/UI/CalculatorViewModel.swift"
     "$PROJECT_DIR/SwiftCalcTests/TestSupport.swift"
     "$PROJECT_DIR/SwiftCalcTests/EngineTests.swift"

@@ -418,6 +418,19 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(vm.rows.count, 1)
     }
 
+    // MARK: - UpdateManager Version Comparison
+
+    func testVersionComparison() {
+        XCTAssertTrue(UpdateManager.isNewerVersion("1.2", than: "1.1"))
+        XCTAssertTrue(UpdateManager.isNewerVersion("v1.2.0", than: "1.1"))
+        XCTAssertTrue(UpdateManager.isNewerVersion("1.1.1", than: "1.1"))
+        XCTAssertTrue(UpdateManager.isNewerVersion("1.10", than: "1.2"))
+        XCTAssertTrue(UpdateManager.isNewerVersion("2.0", than: "1.9.9"))
+        XCTAssertFalse(UpdateManager.isNewerVersion("1.1", than: "1.1"))
+        XCTAssertFalse(UpdateManager.isNewerVersion("v1.1.0", than: "1.1"))
+        XCTAssertFalse(UpdateManager.isNewerVersion("1.0", than: "1.1"))
+    }
+
     public static let suite: [(String, (EngineTests) throws -> Void)] = [
         ("testAddition", { try $0.testAddition() }),
         ("testSubtraction", { try $0.testSubtraction() }),
@@ -462,6 +475,7 @@ final class EngineTests: XCTestCase {
         ("testInsertRow", { $0.testInsertRow() }),
         ("testMaxRows", { $0.testMaxRows() }),
         ("testRemoveEmptyRow", { $0.testRemoveEmptyRow() }),
-        ("testCannotRemoveOnlyRow", { $0.testCannotRemoveOnlyRow() })
+        ("testCannotRemoveOnlyRow", { $0.testCannotRemoveOnlyRow() }),
+        ("testVersionComparison", { $0.testVersionComparison() })
     ]
 }
