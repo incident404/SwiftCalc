@@ -21,6 +21,19 @@ A native, compact, keyboard-first multi-line calculator for macOS.
 
 ---
 
+## Installation & First Launch
+
+1. Download the latest `SwiftCalc-*-arm64.dmg` from [Releases](https://github.com/incident404/SwiftCalc/releases/latest).
+2. Open the `.dmg` and drag **SwiftCalc.app** into **Applications**.
+3. Because the app is not notarized with a paid Apple Developer certificate, macOS Gatekeeper may show *"SwiftCalc Not Opened"* on first launch:
+   - **Via System Settings (recommended):** Click **Done**, open **System Settings → Privacy & Security**, scroll down to **Security**, and click **Open Anyway** next to SwiftCalc.
+   - **Or via Terminal:**
+     ```bash
+     xattr -cr /Applications/SwiftCalc.app
+     ```
+
+---
+
 ## 1. Features & Concept
 
 - **1 to 10 calculation rows**: opens with 1 row on first launch; an empty row evaluates to `0`.
