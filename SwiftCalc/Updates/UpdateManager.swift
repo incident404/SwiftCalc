@@ -59,6 +59,7 @@ final class UpdateManager: ObservableObject {
 
     static let repoURL = URL(string: "https://github.com/incident404/SwiftCalc")!
     private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/incident404/SwiftCalc/releases/latest")!
+    private static let latestReleaseWeb = URL(string: "https://github.com/incident404/SwiftCalc/releases/latest")!
 
     @Published var status: UpdateStatus = .idle
 
@@ -102,18 +103,7 @@ final class UpdateManager: ObservableObject {
 
         Task {
             do {
-                var request = URLRequest(url: Self.latestReleaseAPI)
-                request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-                request.setValue("SwiftCalc/\(currentVersion)", forHTTPHeaderField: "User-Agent")
-                request.timeoutInterval = 10
-
-                let (data, response) = try await URLSession.shared.data(for: request)
-                guard let httpResponse = response as? HTTPURLResponse else {
-                    throw UpdateError.networkError
-                }
-
-                // 404 means no releases published yet
-                if httpResponse.statusCode == 404 {
+                guard let release = try await fetchLatestRelease() else {
                     status = .upToDate(version: currentVersion)
                     if !silent {
                         showUpToDateAlert()
@@ -121,11 +111,6 @@ final class UpdateManager: ObservableObject {
                     return
                 }
 
-                guard httpResponse.statusCode == 200 else {
-                    throw UpdateError.serverError(httpResponse.statusCode)
-                }
-
-                let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
                 if Self.isNewerVersion(release.version, than: currentVersion) {
                     status = .updateAvailable(version: release.version)
                     promptUpdateAvailable(release)
@@ -142,6 +127,66 @@ final class UpdateManager: ObservableObject {
                 }
             }
         }
+    }
+
+    private func fetchLatestRelease() async throws -> GitHubRelease? {
+        var request = URLRequest(url: Self.latestReleaseAPI)
+        request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+        request.setValue("SwiftCalc/\(currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 10
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw UpdateError.networkError
+        }
+
+        if httpResponse.statusCode == 404 {
+            return nil
+        }
+
+        if httpResponse.statusCode == 200 {
+            return try JSONDecoder().decode(GitHubRelease.self, from: data)
+        }
+
+        // Fall back to web redirect if GitHub API rate-limits (403 / 429)
+        if httpResponse.statusCode == 403 || httpResponse.statusCode == 429 {
+            return try await fetchLatestReleaseFromWeb()
+        }
+
+        throw UpdateError.serverError(httpResponse.statusCode)
+    }
+
+    private func fetchLatestReleaseFromWeb() async throws -> GitHubRelease? {
+        var request = URLRequest(url: Self.latestReleaseWeb)
+        request.httpMethod = "HEAD"
+        request.setValue("SwiftCalc/\(currentVersion)", forHTTPHeaderField: "User-Agent")
+        request.timeoutInterval = 10
+
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse,
+              (200...399).contains(httpResponse.statusCode),
+              let finalURL = httpResponse.url else {
+            throw UpdateError.networkError
+        }
+
+        // Redirected to .../releases/tag/<tag> when a release exists
+        let components = finalURL.pathComponents
+        guard let tagIndex = components.firstIndex(of: "tag"),
+              tagIndex + 1 < components.count else {
+            return nil
+        }
+
+        let tag = components[tagIndex + 1]
+        let version = tag.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
+        let dmgName = "SwiftCalc-\(version)-arm64.dmg"
+        let dmgURL = "https://github.com/incident404/SwiftCalc/releases/download/\(tag)/\(dmgName)"
+
+        return GitHubRelease(
+            tagName: tag,
+            htmlUrl: finalURL.absoluteString,
+            body: nil,
+            assets: [GitHubAsset(name: dmgName, browserDownloadUrl: dmgURL)]
+        )
     }
 
     // MARK: - Alerts
